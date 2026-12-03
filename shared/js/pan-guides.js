@@ -19,6 +19,15 @@ function copyCode(btn) {
   });
 }
 
+// Copy buttons are bound by delegation rather than an inline onclick, so that
+// a page needs no 'unsafe-inline' in script-src for this pattern. Delegation
+// on document also covers buttons added after load, which an inline attribute
+// handled for free and a direct querySelectorAll binding would not.
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.copy-btn');
+  if (btn) copyCode(btn);
+});
+
 // ── Scroll spy for sidebar active section ──────────────────────────
 const sections = document.querySelectorAll('h2[id]');
 const sidebarLinks = document.querySelectorAll('.sidebar a[data-section]');
