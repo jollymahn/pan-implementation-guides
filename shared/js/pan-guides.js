@@ -19,13 +19,44 @@ function copyCode(btn) {
   });
 }
 
-// Copy buttons are bound by delegation rather than an inline onclick, so that
-// a page needs no 'unsafe-inline' in script-src for this pattern. Delegation
-// on document also covers buttons added after load, which an inline attribute
-// handled for free and a direct querySelectorAll binding would not.
+/* ── Site chrome, bound by delegation ───────────────────────────────
+ * Every control below used to carry an inline onclick. They are bound here
+ * instead so a page needs no 'unsafe-inline' in script-src. Each selector is
+ * one the markup already carried; no attribute was added to the HTML.
+ *
+ * Delegation on document also covers controls added after load, which an
+ * inline attribute handled for free and a querySelectorAll binding at init
+ * would not.
+ *
+ * The hamburger and the sidebar backdrop are deliberately NOT here. Those
+ * carry two different implementations across the site, one calling
+ * toggleSidebar() and one manipulating #sidebar inline, and the two act on
+ * different elements. Consolidating them changes behavior and is a separate
+ * decision.
+ */
 document.addEventListener('click', (e) => {
-  const btn = e.target.closest('.copy-btn');
-  if (btn) copyCode(btn);
+  const copyBtn = e.target.closest('.copy-btn');
+  if (copyBtn) { copyCode(copyBtn); return; }
+
+  // openSearch lives in search.js, which loads after this file, so it is
+  // resolved at click time rather than captured here. Pages that omit
+  // search.js simply do nothing instead of throwing.
+  if (e.target.closest('.header-search-btn')) {
+    if (typeof window.openSearch === 'function') window.openSearch();
+    return;
+  }
+
+  // Back to top. The markup carried two spellings: an inline window.scrollTo,
+  // and a call to scrollToTop(), which was never defined anywhere and threw
+  // a ReferenceError on all seven pages that used it. Both resolve here.
+  if (e.target.closest('.back-to-top, #back-to-top, #backToTop')) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  if (e.target.closest('.download-md-btn')) {
+    if (typeof downloadAsMarkdown === 'function') downloadAsMarkdown();
+  }
 });
 
 // ── Scroll spy for sidebar active section ──────────────────────────
