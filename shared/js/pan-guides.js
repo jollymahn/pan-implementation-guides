@@ -125,8 +125,10 @@ function getMobileDrawer() {
 }
 
 /**
- * Open or close the drawer. Kept under this name because 58 pages call it
- * from an inline onclick on their hamburger.
+ * Open or close the drawer. The name is now internal: no page calls this from
+ * an inline onclick any more, because the markup carried three different
+ * hand-written versions and this file already stripped and replaced all of
+ * them at load.
  */
 function toggleSidebar(force) {
   const drawer = getMobileDrawer();
@@ -185,10 +187,15 @@ function initMobileNav() {
     btn.innerHTML = '&#9776;';
     header.insertBefore(btn, header.firstChild);
   }
-  // The inline handlers came in three versions written at different times.
-  // Ten of them toggled `.open` on the backdrop, which the stylesheet spells
-  // `.visible`, so those pages had a button that did nothing visible at all.
-  // The drawer owns the button now, so drop whatever the page had.
+  // The markup used to carry three hand-written versions of this handler,
+  // written at different times. Ten of them toggled `.open` on the backdrop,
+  // which the stylesheet spells `.visible`, so those pages had a button that
+  // did nothing visible at all. The drawer owns the button, so whatever the
+  // page had is dropped.
+  //
+  // The attributes themselves are gone from the HTML now. These two lines
+  // stay as a guard: a page reintroducing an inline handler gets it stripped
+  // rather than running two competing implementations.
   btn.removeAttribute('onclick');
   btn.onclick = null;
   btn.addEventListener('click', () => toggleSidebar());
