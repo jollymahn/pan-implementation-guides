@@ -124,7 +124,7 @@ const ALLOWED_PHRASES = [
    * correct text. The forward exemption still stops Portkey's term being
    * reported as a prose error. */
   { british: 'Organisation ID', us: 'Organization ID', reverse: false,
-    scope: /^docs\/(guides\/ai-gateway|labs\/aigw-hybrid-azure|shared\/snippets)\//,
+    scope: /^docs\/(guides\/ai-gateway|labs\/aigw-hybrid-azure|shared\/snippets|methodology)\//,
     why: 'Portkey field name; OpenAI spells its own field Organization ID, so both are correct on this site' },
   { british: 'ORGANISATION_ID', us: 'ORGANIZATION_ID',
     scope: /^docs\/(guides\/ai-gateway|labs\/aigw-hybrid-azure|shared\/snippets)\//,
