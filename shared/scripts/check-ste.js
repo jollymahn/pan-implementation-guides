@@ -150,12 +150,47 @@ const NOT_PASSIVE = /\b(is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?(required|
 
 /* ── Analysis ────────────────────────────────────────────────────────────── */
 
+/* A step body holds two kinds of writing. The instructions and the
+ * Verification callout tell the reader what to do and what to confirm, and
+ * those are procedures. A warning, danger or note callout explains why
+ * something matters, what is uncertain, or what breaks: that is conceptual
+ * prose that happens to sit inside a step, and STE flattens it.
+ *
+ * Measured on the first page converted under this rule, those three callout
+ * kinds were 63% of the text the checker read, which is the opposite of
+ * "procedures only". They are removed here. callout-success is kept.
+ */
+const EXPLANATORY_CALLOUT = /<div\b[^>]*class="[^"]*\bcallout-(warning|danger|note)\b[^"]*"[^>]*>/i;
+
+function stripExplanatoryCallouts(html) {
+  let out = html;
+  for (;;) {
+    const m = EXPLANATORY_CALLOUT.exec(out);
+    if (!m) return out;
+    let i = m.index + m[0].length;
+    let depth = 1;
+    const tag = /<\/?div\b[^>]*>/gi;
+    tag.lastIndex = i;
+    let t, end = out.length;
+    while (depth > 0 && (t = tag.exec(out))) {
+      depth += t[0].startsWith('</') ? -1 : 1;
+      if (depth === 0) { end = tag.lastIndex; break; }
+    }
+    out = out.slice(0, m.index) + ' ' + out.slice(end);
+  }
+}
+
 function analyze(html, dict) {
-  const clean = stripUnreadable(html);
-  const fragments = [
-    ...regionsByClass(clean, 'collapsible-body'),
-    ...orderedListItems(clean),
-  ];
+  const clean = stripExplanatoryCallouts(stripUnreadable(html));
+
+  // A step body usually contains its own <ol>. Collect the bodies first, then
+  // remove them before looking for ordered lists, or every numbered
+  // instruction inside a step is measured twice and the baseline is inflated.
+  const bodies = regionsByClass(clean, 'collapsible-body');
+  let outsideBodies = clean;
+  for (const b of bodies) outsideBodies = outsideBodies.replace(b, ' ');
+
+  const fragments = [...bodies, ...orderedListItems(outsideBodies)];
 
   const findings = [];
   let sentenceCount = 0;
