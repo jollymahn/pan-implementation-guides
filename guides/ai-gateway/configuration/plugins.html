@@ -254,25 +254,30 @@
         <tr><th>Scope</th><th>Scans</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>last_message</code></td><td>The last message only. The default, and the same behavior as the gateway's own checks.</td></tr>
-        <tr><td><code>last_user_message</code></td><td>The most recent message from the user, skipping assistant and tool turns after it.</td></tr>
+        <tr><td><code>last_message</code></td><td>The last message only, whatever its role. The default, and the same behavior as the gateway's own checks. On agentic traffic this includes each tool result the application sends back to the model.</td></tr>
+        <tr><td><code>last_user_message</code></td><td>The most recent message from the user, skipping assistant and tool turns after it. It never inspects tool results.</td></tr>
         <tr><td><code>user_messages</code></td><td>Every user message in the conversation.</td></tr>
         <tr><td><code>all_messages</code></td><td>The entire conversation.</td></tr>
       </tbody>
     </table>
     <p>Agentic clients such as Claude Code, Cursor, and Cline inject scaffolding into messages: system reminders, MCP tool instructions, and mode markers. That scaffolding reads like an instruction injection to a security scanner, so it generates false positives on traffic that is entirely normal.</p>
-    <p>Two settings address it together:</p>
+    <p>Set these two values for agentic clients:</p>
     <ul>
-      <li>Set <strong>Scan Scope</strong> to <code>last_user_message</code>, so the scan targets what the human actually sent.</li>
-      <li>Turn <strong>Strip Scaffolding</strong> on, which removes known harness wrappers before scanning.</li>
+      <li>Keep <strong>Scan Scope</strong> at <code>last_message</code>, the default. A tool result that the application sends back is the last message. The input check scans it before the model reads it.</li>
+      <li>Turn <strong>Strip Scaffolding</strong> on, which removes known harness wrappers before scanning. This setting removes the scaffolding false positives.</li>
     </ul>
+    <div class="callout callout-warning">
+      <div class="callout-title">Do not set last_user_message for agentic clients</div>
+      <p>Indirect prompt injection arrives in tool results. Examples are a web page, file, or MCP response that carries instructions for the model. <code>last_user_message</code> skips tool turns. The gateway then scans no tool results and loses its indirect injection coverage. Some guidance suggests this scope for coding agents to reduce false positives. Use Strip Scaffolding for that instead.</p>
+    </div>
+    <!-- TODO: confirm on a tenant how the plugin classifies Anthropic /v1/messages tool_result blocks, which arrive in a user-role message, under each scan_scope value -->
     <div class="callout callout-warning">
       <div class="callout-title">Widening the scope costs more than latency</div>
       <p><code>all_messages</code> re-scans the whole conversation on every turn, so a long session rescans the same early messages repeatedly. That raises both the time per request and the volume AIRS processes. Widen the scope because a threat model requires it, not as a precaution.</p>
     </div>
     <div class="callout callout-success">
       <div class="callout-title">Verification</div>
-      <p>Run an ordinary agentic session through the gateway and check the AIRS console for blocks. Scaffolding false positives appear as blocks on requests the user would call routine, and they disappear once scope and stripping are set.</p>
+      <p>Run an ordinary agentic session through the gateway and check the AIRS console for blocks. Scaffolding false positives appear as blocks on requests the user would call routine, and they disappear once Strip Scaffolding is on. Then run a turn in which the agent calls a tool. Confirm that the AIRS log shows a scan of the tool result.</p>
     </div>
   </div>
 </div>

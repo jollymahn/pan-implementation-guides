@@ -2501,7 +2501,7 @@ client = Anthropic(
     <ol>
       <li>Get an AIRS API key linked to the AI security profile you want applied. Both come from Phase 3 of the <a href="../airs/airs-api-intercept.html#security-profile">AIRS API Intercept guide</a>: Step 3.2 creates the profile, Step 3.3 generates the key. Record the key and the profile name.</li>
       <li>In the left navigation, select <strong>AI Security &rarr; AI Gateway &rarr; Policies &amp; Profiles</strong>, open the <strong>Configuration</strong> tab, and click <strong>+ Create configs</strong>. On a fresh tenant the tab shows a <strong>No Configurations</strong> empty state; the <strong>Create Configuration</strong> page is a JSON editor, pre-filled with an example config setting <code>retry</code> attempts and a <code>cache</code> mode. Saved configs are what the <strong>Configuration</strong> dropdown on the gateway API key form (Step 3.8) offers; the dropdown read "No configurations available" earlier because none existed yet.</li>
-      <li>Replace the editor's example JSON with the configuration below, substituting your key and profile name from item 1, and an application name of your own choosing (for example <code>claude-code</code>); it appears in the AI Runtime scan logs as <code>Portkey-claude-code</code>. It declares the guardrail twice: as a before-request hook that scans the prompt, and as an after-request hook that scans the model's response. In the after-request hook the plugin sends the model's response text to AIRS, and the four <code>scan_scope</code> values under <em>Check parameters</em> choose among request messages only. The plugin documentation does not say whether <code>scan_scope</code> or <code>strip_scaffolding</code> changes what the after-request check scans, so run the response-side test in the verification below before relying on response scanning. <code>deny: true</code> blocks the request when AIRS returns a block action; <code>async: false</code> makes the gateway wait for the verdict before continuing.
+      <li>Replace the editor's example JSON with the configuration below, substituting your key and profile name from item 1, and an application name of your own choosing (for example <code>claude-code</code>); it appears in the AI Runtime scan logs as <code>Portkey-claude-code</code>. It declares the guardrail twice: as a before-request hook that scans the prompt, and as an after-request hook that scans the model's response. In the after-request hook the plugin sends the model's response text to AIRS, and the four <code>scan_scope</code> values under <em>Check parameters</em> choose among request messages only. The plugin documentation does not say whether <code>scan_scope</code> or <code>strip_scaffolding</code> changes what the after-request check scans, so run the response-side test in the verification below before relying on response scanning. In the before-request hook, <code>scan_scope: "last_message"</code> scans the newest message. On an agent turn, that message is the tool result from Claude Code. The check scans each tool result before the model reads it. Do not change the scope to <code>last_user_message</code>. That scope skips tool turns, and indirect prompt injection arrives in tool results. The <code>strip_scaffolding: true</code> setting removes the harness wrappers that cause false positives. The <code>deny: true</code> setting blocks the request when AIRS returns a block action; <code>async: false</code> makes the gateway wait for the verdict before continuing.
         <!-- TODO: verify whether scan_scope or strip_scaffolding has any effect on an after_request_hooks check (the open-source plugin scans the full response text and has no scan_scope code) -->
         <div class="code-block">
           <pre><code>{
@@ -2516,7 +2516,7 @@ client = Anthropic(
           "parameters": {
             "profile_name": "&lt;security-profile-name&gt;",
             "app_name": "&lt;application-name&gt;",
-            "scan_scope": "last_user_message",
+            "scan_scope": "last_message",
             "strip_scaffolding": true
           }
         }
@@ -2536,7 +2536,7 @@ client = Anthropic(
           "parameters": {
             "profile_name": "&lt;security-profile-name&gt;",
             "app_name": "&lt;application-name&gt;",
-            "scan_scope": "last_user_message",
+            "scan_scope": "last_message",
             "strip_scaffolding": true
           }
         }
@@ -2584,8 +2584,8 @@ client = Anthropic(
             <tr><td><code>ai_model</code></td><td><code>unknown-model</code></td><td>Model identifier recorded with the scan, for tracking and reporting.</td></tr>
             <tr><td><code>app_user</code></td><td><code>portkey-gateway</code></td><td>User identifier recorded with the scan, for audit logs and user-level analytics.</td></tr>
             <tr><td><code>app_name</code></td><td>none</td><td>Application name recorded with the scan, prefixed <code>Portkey-</code> (so <code>chatbot</code> is logged as <code>Portkey-chatbot</code>).</td></tr>
-            <tr><td><code>scan_scope</code></td><td><code>last_message</code></td><td>Which messages are scanned: <code>last_message</code>, <code>last_user_message</code>, <code>user_messages</code>, or <code>all_messages</code>.</td></tr>
-            <tr><td><code>strip_scaffolding</code></td><td><code>false</code></td><td>Removes known agent-harness wrappers before scanning. Set as shown in the item 3 block (with <code>scan_scope: "last_user_message"</code>) for agent clients such as Claude Code; omit both for plain chat applications.</td></tr>
+            <tr><td><code>scan_scope</code></td><td><code>last_message</code></td><td>Which messages are scanned: <code>last_message</code>, <code>last_user_message</code>, <code>user_messages</code>, or <code>all_messages</code>. Keep <code>last_message</code> for agent clients. It scans each tool result, and <code>last_user_message</code> skips them.</td></tr>
+            <tr><td><code>strip_scaffolding</code></td><td><code>false</code></td><td>Removes known agent-harness wrappers before scanning. Set it to <code>true</code> for agent clients such as Claude Code, as in item 3. Omit it for plain chat applications.</td></tr>
           </tbody>
         </table>
         <p>Palo Alto Networks' <a href="https://docs.paloaltonetworks.com/prisma-airs/ai-gateway/ai-gateway-configs" target="_blank" rel="noopener">AI Gateway Routing Configurations</a> page describes the other config capabilities (load balancing, fallback, retry, caching, and conditional routing). The full JSON schema is in the gateway platform's <a href="https://portkey.ai/docs/aigw/api-reference/inference-api/config-object" target="_blank" rel="noopener">Gateway Config Object</a> reference.</p>
