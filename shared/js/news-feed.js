@@ -38,6 +38,13 @@ var NEWS_VISIBLE_COUNT = 6;
 var NEWS_ITEMS = [
   {
     badge: "New",
+    date: "2026-12-08",
+    title: "Guardrail questionnaire: the decisions to make before the AI Gateway guardrail design",
+    href: "guides/ai-gateway/guardrail-questionnaire.html",
+    tags: "Seven critical questions to answer first, One scan point per traffic path, Redact or block for personal data, Whether the Prisma AIRS profile is in scope, What sits in front of the gateway, Exceptions and false-positive turnaround, Downloadable workbook"
+  },
+  {
+    badge: "New",
     date: "2026-11-18",
     title: "MCP Registry and the Add MCP Server wizard, read from a live tenant",
     href: "guides/ai-gateway/mcp/registry.html",

@@ -644,6 +644,7 @@ const GLOBAL_NAV_GROUPS = [
     { pillar: 'AI Gateway', id: 'p-ai-gateway', links: [
       { t: 'Overview', h: 'guides/ai-gateway/index.html' },
       { t: 'Customer Readiness', h: 'guides/ai-gateway/ai-gateway-readiness.html' },
+      { t: 'Guardrail Questionnaire', h: 'guides/ai-gateway/guardrail-questionnaire.html' },
       { t: 'Core Deployment', h: 'guides/ai-gateway/ai-gateway-deployment.html' },
       // Hybrid Infrastructure carries the sizing and prerequisites both container
       // paths depend on, so it is their parent rather than a third sibling.
